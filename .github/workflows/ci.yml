@@ -1,0 +1,47 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: unit + golden (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      - name: golden manifests are current
+        run: node tools/golden-manifest.mjs --check
+
+  browser:
+    name: headless self-test + perf report
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: self-test (#/selftest in headless Chrome)
+        run: node tools/run-browser.mjs --route selftest --chrome "$(which google-chrome || which chromium)"
+      - name: perf report (non-blocking)
+        continue-on-error: true
+        run: |
+          node tools/run-browser.mjs --route perf --n 50000 --chrome "$(which google-chrome || which chromium)" | tee perf.json
+          PERF=1 PERF_OBJECTS=50000 node --test tools/tests/perf.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-report
+          path: perf.json
+          if-no-files-found: ignore

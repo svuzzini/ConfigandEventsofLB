@@ -1,11 +1,16 @@
 {
   "name": "avi-config-analyzer",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Single-file, client-side analyzer for Avi (NSX ALB) controller config exports. The app is avi-analyzer.html; this package.json exists only to run the tests.",
+  "description": "Single-file, client-side analyzer for Avi (NSX ALB) controller config exports. The app is avi-analyzer.html; this package.json exists only to run the tests and tools.",
   "type": "module",
   "scripts": {
-    "test": "node --test tools/tests/*.test.mjs"
+    "test": "node --test tools/tests/*.test.mjs",
+    "selftest": "node tools/run-browser.mjs --route selftest",
+    "perf": "node tools/run-browser.mjs --route perf --n 50000",
+    "perf:node": "PERF=1 node --test tools/tests/perf.test.mjs",
+    "golden": "node tools/golden-manifest.mjs",
+    "gen": "node tools/gen-export.mjs"
   },
   "engines": {
     "node": ">=20"
