@@ -16,7 +16,7 @@ test('graph resolves VS -> pool by uuid', () => {
 
   const out = g.outgoingOf('virtualservice-1');
   const poolEdge = out.find((e) => e.field === 'pool_ref');
-  assert.equal(poolEdge?.to, 'pool-1');
+  assert.equal(poolEdge?.to, 'Pool/pool-1'); // edges point at node keys (Type/uuid)
   assert.equal(poolEdge?.resolvedBy, 'uuid');
   assert.equal(g.incomingOf('pool-1').length, 1);
 });
@@ -30,7 +30,7 @@ test('graph falls back to type+name when uuid does not match', () => {
   g.addObject('Pool', { name: 'web-pool', uuid: 'pool-actual' });
   g.resolve();
   const edge = g.outgoingOf('virtualservice-2')[0];
-  assert.equal(edge?.to, 'pool-actual');
+  assert.equal(edge?.to, 'Pool/pool-actual');
   assert.equal(edge?.resolvedBy, 'name');
 });
 
@@ -58,7 +58,7 @@ test('graph collects nested refs (poolgroup members)', () => {
   g.addObject('Pool', { name: 'p2', uuid: 'pool-2' });
   g.resolve();
   const targets = g.outgoingOf('poolgroup-1').map((e) => e.to).sort();
-  assert.deepEqual(targets, ['pool-1', 'pool-2']);
+  assert.deepEqual(targets, ['Pool/pool-1', 'Pool/pool-2']);
 });
 
 test('dependency graph walks VS -> vsvip/pool chain with depth', () => {
@@ -97,7 +97,7 @@ test('types() reports per-type counts, largest first', () => {
   g.addObject('Pool', { name: 'b', uuid: 'pool-b' });
   g.addObject('VirtualService', { name: 'v', uuid: 'virtualservice-v' });
   assert.deepEqual(g.types(), [
-    { key: 'Pool', count: 2 },
-    { key: 'VirtualService', count: 1 },
+    { key: 'Pool', count: 2, cls: 'config' },
+    { key: 'VirtualService', count: 1, cls: 'config' },
   ]);
 });
